@@ -1,0 +1,154 @@
+openapi: 3.0.0
+info:
+  title: "Спецификация для книжного магазина"
+  version: '1.0.0'
+
+tags:
+  - name: book
+    description: "Операции с книгами"
+  - name: shop
+    description: "Операции с магазином"
+
+servers:
+  - url: http://localhost:8080
+    description: Локальный сервер
+
+paths:
+  /books:
+    get:
+      summary: "Метод для получения списка книг"
+      description: "Метод выполняет SELECT * FROM book"
+      tags:
+        - book
+      responses:
+        '200':
+          description: "Успешный ответ со списком книг"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookList'
+        default:
+          description: "Запрос завершился с ошибкой"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    post:
+      summary: "Метод для создания книги"
+      tags:
+        - book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookPayLoad'
+      responses:
+        '200':
+          description: "Успешный ответ на создание книги"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOverview'
+        default:
+          description: "Запрос завершился с ошибкой"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /books/{id}:
+    get:
+      summary: "Метод для получения книги по id"
+      description: "Метод выполняет SELECT * FROM book WHERE id={id}"
+      tags:
+        - book
+      responses:
+        '200':
+          description: "Успешный ответ с информацией о книге"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookDetail'
+        default:
+          description: "Запрос завершился с ошибкой"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    BookOverview:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "1984"
+
+    BookList:
+      type: object
+      properties:
+        total:
+          type: integer
+          example: 100
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookOverview'
+
+    BookDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "1984"
+        author:
+          type: string
+          example: "Alan Po"
+        price:
+          type: integer
+          example: 200
+          description: "Цена за 1 единицу"
+        type:
+          type: string
+          enum:
+            - A
+            - B
+            - C
+          example: A
+
+    BookPayLoad:
+      type: object
+      required:
+        - name
+        - author
+        - price
+      properties:
+        name:
+          type: string
+          example: "1984"
+        author:
+          type: string
+          example: "Alan Po"
+        price:
+          type: integer
+          example: 200
+          description: "Цена за 1 единицу"
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 422
+        message:
+          type: string
+          example: "Validation error"
